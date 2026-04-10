@@ -1,0 +1,194 @@
+@baseUrl = http://localhost:9090
+
+@clientEmail = cliente.sprint2a@demo.com
+@clientPassword = Password123
+
+# Reemplaza por un usuario que tenga rol ADMIN_NEGOCIO o SUPER_ADMIN
+@adminEmail = admin.sprint2a@demo.com
+@adminPassword = Password123
+
+### 1) Health
+GET {{baseUrl}}/actuator/health
+
+> {%
+client.test("health up", function () {
+  client.assert(response.status === 200, "status debe ser 200")
+  client.assert(response.body.status === "UP", "status debe ser UP")
+})
+%}
+
+### 2) Register CLIENTE (si ya existe, devolvera 400)
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{clientEmail}}",
+  "password": "{{clientPassword}}",
+  "fullName": "Cliente Sprint 2A"
+}
+
+### 3) Login CLIENTE
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{clientEmail}}",
+  "password": "{{clientPassword}}"
+}
+
+> {%
+client.global.set("clientToken", response.body.accessToken)
+client.test("login cliente ok", function () {
+  client.assert(response.status === 200, "status debe ser 200")
+  client.assert(response.body.accessToken, "debe devolver token")
+})
+%}
+
+### 4) Me (CLIENTE)
+GET {{baseUrl}}/api/v1/users/me
+Authorization: Bearer {{clientToken}}
+
+> {%
+client.test("me cliente ok", function () {
+  client.assert(response.status === 200, "status debe ser 200")
+})
+%}
+
+### 5) Seguridad: CLIENTE no puede crear local (esperado 403)
+POST {{baseUrl}}/api/v1/locations
+Authorization: Bearer {{clientToken}}
+Content-Type: application/json
+
+{
+  "name": "Local Cliente No Permitido",
+  "address": "Av. Demo 123",
+  "phone": "+51 900 111 222",
+  "timezone": "America/Lima",
+  "active": true
+}
+
+> {%
+client.test("cliente bloqueado en create location", function () {
+  client.assert(response.status === 403, "status debe ser 403")
+})
+%}
+
+### 6) Login ADMIN (requiere usuario existente con ADMIN_NEGOCIO o SUPER_ADMIN)
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+> {%
+client.global.set("adminToken", response.body.accessToken)
+client.test("login admin ok", function () {
+  client.assert(response.status === 200, "status debe ser 200")
+  client.assert(response.body.accessToken, "debe devolver token")
+})
+%}
+
+### 7) Create location (ADMIN)
+POST {{baseUrl}}/api/v1/locations
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Local Centro",
+  "address": "Av. Principal 456",
+  "phone": "+51 900 000 000",
+  "timezone": "America/Lima",
+  "active": true
+}
+
+> {%
+client.global.set("locationId", response.body.id)
+client.test("create location ok", function () {
+  client.assert(response.status === 201, "status debe ser 201")
+  client.assert(response.body.id, "debe devolver id")
+})
+%}
+
+### 8) Create service (ADMIN)
+POST {{baseUrl}}/api/v1/services
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Corte Clasico",
+  "description": "Corte con acabado profesional",
+  "durationMinutes": 45,
+  "price": 35.00,
+  "active": true
+}
+
+> {%
+client.global.set("serviceId", response.body.id)
+client.test("create service ok", function () {
+  client.assert(response.status === 201, "status debe ser 201")
+  client.assert(response.body.id, "debe devolver id")
+})
+%}
+
+### 9) Create staff (ADMIN)
+POST {{baseUrl}}/api/v1/staff
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "fullName": "Carlos Barbero",
+  "email": "carlos.barbero@demo.com",
+  "phone": "+51 900 333 444",
+  "locationId": "{{locationId}}",
+  "active": true
+}
+
+> {%
+client.global.set("staffId", response.body.id)
+client.test("create staff ok", function () {
+  client.assert(response.status === 201, "status debe ser 201")
+  client.assert(response.body.id, "debe devolver id")
+})
+%}
+
+### 10) List locations
+GET {{baseUrl}}/api/v1/locations
+Authorization: Bearer {{adminToken}}
+
+> {%
+client.test("list locations ok", function () {
+  client.assert(response.status === 200, "status debe ser 200")
+})
+%}
+
+### 11) List services
+GET {{baseUrl}}/api/v1/services
+Authorization: Bearer {{adminToken}}
+
+> {%
+client.test("list services ok", function () {
+  client.assert(response.status === 200, "status debe ser 200")
+})
+%}
+
+### 12) List staff
+GET {{baseUrl}}/api/v1/staff
+Authorization: Bearer {{adminToken}}
+
+> {%
+client.test("list staff ok", function () {
+  client.assert(response.status === 200, "status debe ser 200")
+})
+%}
+
+### 13) Seguridad: ADMIN no puede eliminar (esperado 403, delete es SUPER_ADMIN)
+DELETE {{baseUrl}}/api/v1/locations/{{locationId}}
+Authorization: Bearer {{adminToken}}
+
+> {%
+client.test("admin bloqueado en delete location", function () {
+  client.assert(response.status === 403, "status debe ser 403")
+})
+%}

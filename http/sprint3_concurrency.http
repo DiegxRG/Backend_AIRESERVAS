@@ -1,0 +1,59 @@
+@baseUrl = http://localhost:9090
+@adminEmail = admin.sprint2a@demo.com
+@adminPassword = muchatarea
+
+### Login admin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+> {% client.global.set("adminToken", response.body.accessToken); %}
+
+### Create booking with idempotency key
+POST {{baseUrl}}/api/v1/bookings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "clientUserId": "{{clientUserId}}",
+  "staffId": "{{staffId}}",
+  "serviceId": "{{serviceId}}",
+  "locationId": "{{locationId}}",
+  "startAt": "2026-05-02T16:00:00Z",
+  "idempotencyKey": "idem-booking-20260502-1600-01",
+  "notes": "Primer intento"
+}
+
+### Retry same request (debe devolver misma reserva)
+POST {{baseUrl}}/api/v1/bookings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "clientUserId": "{{clientUserId}}",
+  "staffId": "{{staffId}}",
+  "serviceId": "{{serviceId}}",
+  "locationId": "{{locationId}}",
+  "startAt": "2026-05-02T16:00:00Z",
+  "idempotencyKey": "idem-booking-20260502-1600-01",
+  "notes": "Retry por red"
+}
+
+### Booking conflict by overlap (esperado 409)
+POST {{baseUrl}}/api/v1/bookings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "clientUserId": "{{clientUserId}}",
+  "staffId": "{{staffId}}",
+  "serviceId": "{{serviceId}}",
+  "locationId": "{{locationId}}",
+  "startAt": "2026-05-02T16:00:00Z",
+  "idempotencyKey": "idem-booking-20260502-1600-02",
+  "notes": "Debe fallar por conflicto"
+}

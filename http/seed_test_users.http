@@ -1,0 +1,94 @@
+@baseUrl = http://localhost:9090
+@defaultPassword = muchatarea
+
+@clientEmail = diegoramosg3b@gmail.com
+@adminEmail = admin.sprint2a@demo.com
+@staffEmail = staff.sprint2a@demo.com
+@superAdminEmail = superadmin.sprint2a@demo.com
+
+### Health
+GET {{baseUrl}}/actuator/health
+
+### Register CLIENTE
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{clientEmail}}",
+  "password": "{{defaultPassword}}",
+  "fullName": "Diego Cliente"
+}
+
+### Register ADMIN_NEGOCIO
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{defaultPassword}}",
+  "fullName": "Admin Negocio Demo"
+}
+
+### Register STAFF
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{staffEmail}}",
+  "password": "{{defaultPassword}}",
+  "fullName": "Staff Demo"
+}
+
+### Register SUPER_ADMIN
+POST {{baseUrl}}/api/v1/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{superAdminEmail}}",
+  "password": "{{defaultPassword}}",
+  "fullName": "Super Admin Demo"
+}
+
+### Login CLIENTE
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{clientEmail}}",
+  "password": "{{defaultPassword}}"
+}
+
+> {% client.global.set("clientToken", response.body.accessToken); %}
+
+### Login ADMIN_NEGOCIO
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{defaultPassword}}"
+}
+
+> {% client.global.set("adminToken", response.body.accessToken); %}
+
+### Login STAFF
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{staffEmail}}",
+  "password": "{{defaultPassword}}"
+}
+
+> {% client.global.set("staffToken", response.body.accessToken); %}
+
+### Login SUPER_ADMIN
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{superAdminEmail}}",
+  "password": "{{defaultPassword}}"
+}
+
+> {% client.global.set("superAdminToken", response.body.accessToken); %}

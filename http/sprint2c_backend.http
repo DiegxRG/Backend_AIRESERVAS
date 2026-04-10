@@ -1,0 +1,81 @@
+@baseUrl = http://localhost:9090
+@adminEmail = admin.sprint2a@demo.com
+@adminPassword = muchatarea
+
+### Login admin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+> {% client.global.set("adminToken", response.body.accessToken); %}
+
+### List clients/users (usa un UUID de cliente existente)
+GET {{baseUrl}}/api/v1/users/me
+Authorization: Bearer {{adminToken}}
+
+### Create booking
+POST {{baseUrl}}/api/v1/bookings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "clientUserId": "{{clientUserId}}",
+  "staffId": "{{staffId}}",
+  "serviceId": "{{serviceId}}",
+  "locationId": "{{locationId}}",
+  "startAt": "2026-04-25T15:00:00Z",
+  "notes": "Reserva de prueba Sprint 2C"
+}
+
+> {% client.global.set("bookingId", response.body.id); %}
+
+### Intentar misma franja (esperado 400 por conflicto horario)
+POST {{baseUrl}}/api/v1/bookings
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "clientUserId": "{{clientUserId}}",
+  "staffId": "{{staffId}}",
+  "serviceId": "{{serviceId}}",
+  "locationId": "{{locationId}}",
+  "startAt": "2026-04-25T15:00:00Z",
+  "notes": "Debe fallar por solapamiento"
+}
+
+### List bookings
+GET {{baseUrl}}/api/v1/bookings
+Authorization: Bearer {{adminToken}}
+
+### Get booking by id
+GET {{baseUrl}}/api/v1/bookings/{{bookingId}}
+Authorization: Bearer {{adminToken}}
+
+### Reschedule booking
+PATCH {{baseUrl}}/api/v1/bookings/{{bookingId}}/reschedule
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "newStartAt": "2026-04-25T18:00:00Z",
+  "changedByUserId": "{{adminUserId}}",
+  "reason": "Cambio solicitado por cliente"
+}
+
+### Cancel booking
+PATCH {{baseUrl}}/api/v1/bookings/{{bookingId}}/cancel
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "changedByUserId": "{{adminUserId}}",
+  "reason": "Cliente cancelo la cita"
+}
+
+### Booking history
+GET {{baseUrl}}/api/v1/bookings/{{bookingId}}/history
+Authorization: Bearer {{adminToken}}

@@ -1,0 +1,22 @@
+@baseUrl = http://localhost:9090
+@adminEmail = admin.sprint2a@demo.com
+@adminPassword = muchatarea
+
+### Login admin
+POST {{baseUrl}}/api/v1/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{adminEmail}}",
+  "password": "{{adminPassword}}"
+}
+
+> {% client.global.set("adminToken", response.body.accessToken); %}
+
+### Get slots by staff/service/location/date
+GET {{baseUrl}}/api/v1/availability/slots?staffId={{staffId}}&serviceId={{serviceId}}&locationId={{locationId}}&date=2026-04-25
+Authorization: Bearer {{adminToken}}
+
+### Example second day query
+GET {{baseUrl}}/api/v1/availability/slots?staffId={{staffId}}&serviceId={{serviceId}}&locationId={{locationId}}&date=2026-04-26
+Authorization: Bearer {{adminToken}}
